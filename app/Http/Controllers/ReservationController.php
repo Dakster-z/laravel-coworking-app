@@ -13,9 +13,20 @@ use Illuminate\View\View;
 
 class ReservationController extends Controller
 {
-    public function index(): View
+    public function __construct()
     {
-        $reservations = Reservation::with(['user', 'room'])->latest()->paginate(12);
+        $this->authorizeResource(Reservation::class, 'reservation');
+    }
+
+    public function index(Request $request): View
+    {
+        $query = Reservation::with(['user', 'room'])->latest();
+
+        if (!$request->user()->isAdmin()) {
+            $query->where('user_id', $request->user()->id);
+        }
+
+        $reservations = $query->paginate(12);
         return view('reservations.index', compact('reservations'));
     }
 

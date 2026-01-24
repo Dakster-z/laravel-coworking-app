@@ -9,12 +9,12 @@ class RoomPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     public function view(User $user, Room $room): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     public function create(User $user): bool
